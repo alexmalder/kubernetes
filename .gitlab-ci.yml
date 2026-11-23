@@ -4,7 +4,7 @@ stages:
 
 test-job:
   stage: test
-  image: git.homeserver.local/devopsfaith/helm-custom:3.20.2-1
+  image: git.homeserver.local/devopsfaith/helm-custom:3.20.2-2
   script:
     - helm diff upgrade grafana grafana/grafana --version 10.5.15 -n vm -f monitoring/grafana.yaml
   tags:
