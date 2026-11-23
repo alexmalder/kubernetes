@@ -1,0 +1,13 @@
+---
+stages:
+  - test
+
+test-job:
+  stage: test
+  image: docker pull git.homeserver.local/devopsfaith/helm-custom:3.20.2-1
+  script:
+    - helm diff upgrade grafana grafana/grafana --version 10.5.15 -n vm -f monitoring/grafana.yaml
+  tags:
+    - nixos-vm
+  only:
+    - main
