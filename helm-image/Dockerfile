@@ -7,5 +7,3 @@ RUN apk add \
     bash
 
 RUN helm plugin install https://github.com/databus23/helm-diff
-
-ENTRYPOINT ["/bin/sh"]
