@@ -5,7 +5,7 @@ stages:
 test-job:
   stage: test
   image:
-    name: git.homeserver.local/devopsfaith/helm-custom:3.20.2-1
+    name: git.homeserver.local/devopsfaith/helm-custom:3.20.2-3
     entrypoint: [""]
   script:
     - echo $KUBECONFIG
