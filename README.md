@@ -50,3 +50,7 @@ argocd app create gitea \
     --sync-option CreateNamespace=true \
     --parameter namespace=gitea
 ```
+
+## author
+
+<alexmalder@outlook.com>

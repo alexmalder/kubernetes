@@ -1,17 +1,102 @@
 ---
-stages:
-  - test
+image:
+  name: git.homeserver.local/devopsfaith/helm-custom:3.20.2-3
+  entrypoint: [""]
 
-test-job:
-  stage: test
-  image:
-    name: git.homeserver.local/devopsfaith/helm-custom:3.20.2-3
-    entrypoint: [""]
+stages:
+  - diff
+  - deploy
+
+# --- Base Templates ---
+
+.diff-template:
+  stage: diff
+  variables:
+    HELM_DIFF_OR_UPGRADE_CMD: "helm diff upgrade"
+  tags:
+    - nixos-vm
+
+.deploy-template:
+  stage: deploy
+  variables:
+    HELM_DIFF_OR_UPGRADE_CMD: "helm upgrade -i"
+  tags:
+    - nixos-vm
+  when: manual
+
+# --- Chart Definitions ---
+
+.promtail: &promtail
   script:
     - helm repo add grafana https://grafana.github.io/helm-charts
     - helm repo update
-    - helm diff upgrade grafana grafana/grafana --version 10.5.15 -n vm -f monitoring/grafana.yaml
-  tags:
-    - nixos-vm
-  only:
-    - main
+    - $HELM_DIFF_OR_UPGRADE_CMD promtail grafana/promtail -n vm -f promtail/promtail.yaml --version 6.17.1
+  rules:
+    - if: $CI_COMMIT_BRANCH != "main"
+      changes:
+        - promtail/*
+
+.victoria-metrics: &victoria-metrics
+  script:
+    - helm repo add vm https://victoriametrics.github.io/helm-charts/
+    - helm repo update
+    - $HELM_DIFF_OR_UPGRADE_CMD vmagent vm/victoria-metrics-agent --version 0.50.0 -n vm -f ./victoria-metrics/vm-agent.yaml
+    - $HELM_DIFF_OR_UPGRADE_CMD vmcluster vm/victoria-metrics-cluster --version 0.53.0 -n vm -f ./victoria-metrics/vm-cluster.yaml
+  rules:
+    - if: $CI_COMMIT_BRANCH != "main"
+      changes:
+        - victoria-metrics/*
+
+.argocd: &argocd
+  script:
+    - helm repo add argo https://argoproj.github.io/argo-helm
+    - helm repo update
+    - $HELM_DIFF_OR_UPGRADE_CMD argo-cd argo/argo-cd -n argocd --version 10.10.5 --values ./argocd/argo-cd.yaml
+  rules:
+    - if: $CI_COMMIT_BRANCH != "main"
+      changes:
+        - argocd/*
+
+.grafana: &grafana
+  script:
+    - helm repo add grafana https://grafana.github.io/helm-charts
+    - helm repo update
+    - $HELM_DIFF_OR_UPGRADE_CMD grafana grafana/grafana --version 10.5.15 -n vm -f ./grafana/grafana.yaml
+  rules:
+    - if: $CI_COMMIT_BRANCH != "main"
+      changes:
+        - grafana/*
+
+# --- Active Jobs ---
+
+diff-promtail:
+  extends: .diff-template
+  <<: *promtail
+
+deploy-promtail:
+  extends: .deploy-template
+  <<: *promtail
+
+diff-victoria-metrics:
+  extends: .diff-template
+  <<: *victoria-metrics
+
+deploy-victoria-metrics:
+  extends: .deploy-template
+  <<: *victoria-metrics
+
+diff-argocd:
+  extends: .diff-template
+  <<: *argocd
+
+deploy-argocd:
+  extends: .deploy-template
+  <<: *argocd
+
+diff-grafana:
+  extends: .diff-template
+  <<: *grafana
+
+deploy-grafana:
+  extends: .deploy-template
+  <<: *grafana

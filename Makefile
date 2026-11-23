@@ -5,11 +5,8 @@ setup_local_path:
 setup_helm_repos:
 	helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
 	helm repo add argo https://argoproj.github.io/argo-helm
-	helm repo add sentry https://sentry-kubernetes.github.io/charts 
 	helm repo add gitea https://dl.gitea.com/charts
-	helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
 	helm repo add vm https://victoriametrics.github.io/helm-charts/
-	helm repo add grafana-community https://grafana-community.github.io/helm-charts
 	helm repo add grafana https://grafana.github.io/helm-charts
 
 	helm repo update
@@ -36,7 +33,6 @@ install_vm_agent:
 	helm upgrade -i vmagent vm/victoria-metrics-agent --version 0.50.0 -n vm -f monitoring/guide-vmcluster-vmagent-values.yaml
 
 install_grafana:
-	#helm upgrade -i grafana grafana-community/grafana --version 14.0.1 -n vm -f monitoring/grafana.yaml
 	helm upgrade -i grafana grafana/grafana --version 10.5.15 -n vm -f monitoring/grafana.yaml
 
 diff_grafana:
