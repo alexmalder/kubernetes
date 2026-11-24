@@ -106,10 +106,10 @@ global:
   #  fsGroup: 999
 
   # -- Mapping between IP and hostnames that will be injected as entries in the pod's hosts files
-  hostAliases: []
-  # - ip: 10.20.30.40
-  #   hostnames:
-  #   - git.myhostname
+  hostAliases:
+    - ip: 192.168.0.90
+      hostnames:
+        - git.homeserver.local
 
   # Configure dual-stack used by all component services
   dualStack:
@@ -544,11 +544,27 @@ configs:
 
     # -- TLS certificates for Git repositories
     # @default -- `{}` (See [values.yaml])
-    certificates: {}
-      # server.example.com: |
-      #   -----BEGIN CERTIFICATE-----
-      #   ...
-      #   -----END CERTIFICATE-----
+    certificates:
+      git.homeserver.local: |
+        -----BEGIN CERTIFICATE-----
+        MIIDGTCCAgGgAwIBAgIUZKj/+ZtJ/idr77YFkb6Y0nWXjvIwDQYJKoZIhvcNAQEL
+        BQAwHTEbMBkGA1UEAwwSKi5ob21lc2VydmVyLmxvY2FsMB4XDTI2MTAyNTEzNDYz
+        MFoXDTI3MTAyNTEzNDYzMFowHTEbMBkGA1UEAwwSKi5ob21lc2VydmVyLmxvY2Fs
+        MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoqoYdKVPSTgWXJeP/iV9
+        7vckx7nf5bjnxdhHCMFfS+YGNeXNsNjq20fSfFLK2TISrfUfMfjgUjspDGmdM7Q8
+        P/esiIPvvSeCIknUZCYFf6Z9hofenw38c02knX8spmqIIOIrBI9XUSXPB5/n1RcG
+        vxaiZ1BEs+JKEldJXD01JKanIKUiAKUbJcyE1/IV43ch6QnsxoHHVLRM0Mbijag7
+        X4b+j1A1EwCVobemnmo7UedLAxB0L1bbI/jAkc99qCbQ618+6zpQ84yaVJnlO8CQ
+        ftcGPOLDkg65wWUIPf7J/dt5fjOS+4cU3V1RivQAFmGXDgDX5YDVf5Ma/O+9FSxh
+        IQIDAQABo1EwTzAdBgNVHQ4EFgQULBbbdR9l7i8DSwVVtL4dkpKEnbgwDwYDVR0T
+        AQH/BAUwAwEB/zAdBgNVHREEFjAUghIqLmhvbWVzZXJ2ZXIubG9jYWwwDQYJKoZI
+        hvcNAQELBQADggEBAIzX/d7DIEkK0+3dj55ubpu54Fuh4AMPDRCkGs5E7pQ9LnNv
+        A3hwA/Maenoe5qRI9vIzu2xXJ3pZ3eSqpu4wIb/szwN4n8wGAhFqYVCMABbmU8u1
+        zRHTdt4M346PPC8JdlWTLrTo3z72LTpvO6dxBQJhnDW6H+2sp2rtbXdseygt96JN
+        aJy7V3WZ/C26N4fEUOvEnLl+vV56aFpncYFfj4+1/c7TodNRSKY2P4/ZXdj0aRbY
+        o1u17M14xuiMAa8IesZ5uQKMoGEPgNenVJJG9UYZ7xRwp+X29eLDKyVWihn8VkKW
+        KkbiIngJJ2r1KMoUBkzHHE8U9XqzpwHyx5rbXf0=
+        -----END CERTIFICATE-----
 
     # -- Specifies if the argocd-tls-certs-cm configmap should be created by Helm.
     create: true
