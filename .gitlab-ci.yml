@@ -12,62 +12,104 @@ stages:
 .diff-template:
   stage: diff
   variables:
-    HELM_DIFF_OR_UPGRADE_CMD: "helm diff upgrade"
+    helm_cmd: "helm diff upgrade --allow-unreleased"
   tags:
     - nixos-vm
 
 .deploy-template:
   stage: deploy
   variables:
-    HELM_DIFF_OR_UPGRADE_CMD: "helm upgrade -i"
+    helm_cmd: "helm upgrade -i"
   tags:
     - nixos-vm
   when: manual
 
 # --- Chart Definitions ---
+#
+.ingress-nginx: &ingress-nginx
+  script:
+    - helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
+    - helm repo update
+    - $helm_cmd ingress-nginx ingress-nginx/ingress-nginx
+      -n ingress-nginx
+      --version 4.15.1
+      -f ./ingress-nginx/ingress-nginx.yaml
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      #changes:
+      #  - promtail/*
+
+.openebs: &openebs
+  script:
+    - helm repo add openebs https://openebs.github.io/openebs
+    - helm repo update
+    - $helm_cmd openebs openebs/openebs
+      --version 4.6.2
+      -f openebs/openebs.yaml
+      -n openebs
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      #changes:
+      #  - promtail/*
 
 .promtail: &promtail
   script:
     - helm repo add grafana https://grafana.github.io/helm-charts
     - helm repo update
-    - $HELM_DIFF_OR_UPGRADE_CMD promtail grafana/promtail -n vm -f promtail/promtail.yaml --version 6.17.1
+    - $helm_cmd promtail grafana/promtail -n vm -f promtail/promtail.yaml --version 6.17.1
   rules:
-    - if: $CI_COMMIT_BRANCH != "main"
-      changes:
-        - promtail/*
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      #changes:
+      #  - promtail/*
 
 .victoria-metrics: &victoria-metrics
   script:
     - helm repo add vm https://victoriametrics.github.io/helm-charts/
     - helm repo update
-    - $HELM_DIFF_OR_UPGRADE_CMD vmagent vm/victoria-metrics-agent --version 0.50.0 -n vm -f ./victoria-metrics/vm-agent.yaml
-    - $HELM_DIFF_OR_UPGRADE_CMD vmcluster vm/victoria-metrics-cluster --version 0.53.0 -n vm -f ./victoria-metrics/vm-cluster.yaml
+    - $helm_cmd vmagent vm/victoria-metrics-agent --version 0.50.0 -n vm -f ./victoria-metrics/vm-agent.yaml
+    - $helm_cmd vmcluster vm/victoria-metrics-cluster --version 0.53.0 -n vm -f ./victoria-metrics/vm-cluster.yaml
   rules:
-    - if: $CI_COMMIT_BRANCH != "main"
-      changes:
-        - victoria-metrics/*
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      #changes:
+      #  - promtail/*
 
 .argocd: &argocd
   script:
     - helm repo add argo https://argoproj.github.io/argo-helm
     - helm repo update
-    - $HELM_DIFF_OR_UPGRADE_CMD argo-cd argo/argo-cd -n argocd --version 10.10.5 --values ./argocd/argo-cd.yaml
+    - $helm_cmd argo-cd argo/argo-cd -n argocd --version 10.10.5 --values ./argocd/argo-cd.yaml
   rules:
-    - if: $CI_COMMIT_BRANCH != "main"
-      changes:
-        - argocd/*
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      #changes:
+      #  - promtail/*
 
 .grafana: &grafana
   script:
     - helm repo add grafana https://grafana.github.io/helm-charts
     - helm repo update
-    - $HELM_DIFF_OR_UPGRADE_CMD grafana grafana/grafana --version 10.5.15 -n vm -f ./grafana/grafana.yaml
+    - $helm_cmd grafana grafana/grafana --version 10.5.15 -n vm -f ./grafana/grafana.yaml
   rules:
-    - if: $CI_COMMIT_BRANCH != "main"
-      changes:
-        - grafana/*
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      #changes:
+      #  - promtail/*
 
 # --- Active Jobs ---
+#
+diff-ingress-nginx:
+  extends: .diff-template
+  <<: *ingress-nginx
+
+deploy-ingress-nginx:
+  extends: .deploy-template
+  <<: *ingress-nginx
+
+diff-openebs:
+  extends: .diff-template
+  <<: *openebs
+
+deploy-openebs:
+  extends: .deploy-template
+  <<: *openebs
 
 diff-promtail:
   extends: .diff-template
