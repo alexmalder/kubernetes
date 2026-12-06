@@ -1,0 +1,20 @@
+---
+apiVersion: v2
+name: argocd-deployments
+version: 1.0.0
+dependencies:
+  - name: grafana
+    version: 10.5.15
+    repository: https://grafana.github.io/helm-charts
+
+  - name: promtail
+    version: 6.17.1
+    repository: https://grafana.github.io/helm-charts
+
+  - name: victoria-metrics-cluster
+    version: 0.53.0
+    repository: https://victoriametrics.github.io/helm-charts
+
+  - name: victoria-metrics-agent
+    version: 0.50.0
+    repository: https://victoriametrics.github.io/helm-charts

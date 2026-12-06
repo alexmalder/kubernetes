@@ -13,43 +13,24 @@
 
 ## structure
 
-1. Gitea server used as docker and helm storage (easy to use).
-2. System logs scraped with vector from host.
-3. Kubernetes logs scraped with promtail from kubernetes.
-4. All logs sending to loki on host.
-5. Kubernetes metrics send with vm-agent to victoria-metrics (kubernetes).
+### nixos
 
-- grafana (k8s)
-  - loki (nixos)
-    - promtail (k8s)
-    - vector (nixos)
-  - victoria-metrics (k8s)
-    - vm-agent (k8s)
+1. gitea (container registry, chartmuseum)
+2. loki (kubernetes logs scraped with promtail from kubernetes)
+3. vector (remote write)
 
-## create sentry app from git
+### kubernetes low level
 
-```bash
-argocd app create sentry \
-    --repo https://github.com/alexmalder/sentry.git \
-    --path sentry \
-    --revision 9.0.0-dev \
-    --dest-server https://kubernetes.default.svc \
-    --dest-namespace sentry \
-    --sync-option CreateNamespace=true \
-    --parameter namespace=sentry
-```
+1. ingress-nginx
+2. openebs
+3. argocd
 
-## create gitea app from chartmuseum
+### kubernetes high level
 
-```bash
-argocd app create gitea \
-    --repo https://dl.gitea.com/charts \
-    --path gitea/gitea \
-    --dest-server https://kubernetes.default.svc \
-    --dest-namespace gitea \
-    --sync-option CreateNamespace=true \
-    --parameter namespace=gitea
-```
+1. grafana
+2. promtail
+3. victoria-metrics
+4. vm-agent
 
 ## author
 
