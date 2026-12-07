@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "{{ include "template-deployment.fullname" . }}-test-connection"
+  labels:
+    {{- include "template-deployment.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": test
+spec:
+  containers:
+    - name: tcp-check
+      image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+      #command: ['nc']
+      args:
+        - '-mode'
+        - 'client'
+        - '-message'
+        - 'ok'
+        - '-host'
+        - '{{ include "template-deployment.fullname" . }}'
+  restartPolicy: Never
