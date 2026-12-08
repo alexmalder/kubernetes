@@ -74,6 +74,16 @@ grafana:
         gnetId: 14205
         datasource: victoriametrics
 
+tempo:
+  persistence:
+    enabled: true
+    # -- Enable StatefulSetAutoDeletePVC feature
+    enableStatefulSetAutoDeletePVC: false
+    # storageClassName: local-path
+    accessModes:
+      - ReadWriteOnce
+    size: 20Gi
+
 promtail:
   image:
     tag: "3.5.1"
@@ -278,13 +288,13 @@ victoria-metrics-agent:
           - action: drop
             source_labels: [__meta_kubernetes_pod_container_init]
             regex: true
-          
+
           # Проверяем аннотацию scrape НА СЕРВИСЕ
           - source_labels:
               [__meta_kubernetes_service_annotation_prometheus_io_scrape]
             action: keep
             regex: true
-          
+
           # Используем порт из аннотации СЕРВИСА
           - source_labels:
               [
@@ -295,37 +305,37 @@ victoria-metrics-agent:
             target_label: __address__
             regex: ([^:]+)(?::\d+)?;(\d+)
             replacement: $1:$2
-          
+
           # Опционально: путь из аннотации сервиса
           - source_labels:
               [__meta_kubernetes_service_annotation_prometheus_io_path]
             action: replace
             target_label: __metrics_path__
             regex: (.+)
-          
+
           # Опционально: схема из аннотации сервиса
           - source_labels:
               [__meta_kubernetes_service_annotation_prometheus_io_scheme]
             action: replace
             target_label: __scheme__
             regex: (https?)
-          
+
           # Маппинг лейблов сервиса
           - action: labelmap
             regex: __meta_kubernetes_service_label_(.+)
-          
+
           - source_labels: [__meta_kubernetes_namespace]
             action: replace
             target_label: kubernetes_namespace
-          
+
           - source_labels: [__meta_kubernetes_service_name]
             action: replace
             target_label: kubernetes_name
-          
+
           - source_labels: [__meta_kubernetes_pod_node_name]
             action: replace
             target_label: kubernetes_node
-      
+
       - job_name: "kubernetes-service-endpoints-slow"
         scrape_interval: 5m
         scrape_timeout: 30s
