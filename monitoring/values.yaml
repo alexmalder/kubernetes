@@ -74,16 +74,6 @@ grafana:
         gnetId: 14205
         datasource: victoriametrics
 
-tempo:
-  persistence:
-    enabled: true
-    # -- Enable StatefulSetAutoDeletePVC feature
-    enableStatefulSetAutoDeletePVC: false
-    # storageClassName: local-path
-    accessModes:
-      - ReadWriteOnce
-    size: 20Gi
-
 promtail:
   image:
     tag: "3.5.1"
