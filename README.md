@@ -3,7 +3,7 @@
 ## in-progress
 
 - namespace-user (kubernetes rbac)
-- helm-template (default service)
+- helm-deployment (default service)
 
 ## kubernetes low level
 

@@ -1,0 +1,54 @@
+vault:
+  server:
+    image:
+      repository: "git.homeserver.local/devopsfaith/vault"
+      tag: "2.2.2"
+      pullPolicy: IfNotPresent
+    ingress:
+      enabled: true
+      ingressClassName: "nginx"
+      hosts:
+        - host: vault.homeserver.local
+          paths: []
+    dataStorage:
+      enabled: true
+      size: 10Gi
+      mountPath: "/vault/data"
+      #storageClass: null
+      accessMode: ReadWriteOnce
+      annotations: {}
+      labels: {}
+    auditStorage:
+      enabled: true
+      size: 10Gi
+      mountPath: "/vault/audit"
+      #storageClass: null
+      accessMode: ReadWriteOnce
+      annotations: {}
+      labels: {}
+    resources:
+      requests:
+        memory: 256Mi
+        cpu: 250m
+      limits:
+        memory: 512Mi
+        cpu: 250m
+  csi:
+    image:
+      repository: "git.homeserver.local/devopsfaith/vault-csi-provider"
+      tag: "1.8.0"
+      pullPolicy: IfNotPresent
+    agent:
+      image:
+        repository: "git.homeserver.local/devopsfaith/vault"
+        tag: "2.2.2"
+        pullPolicy: IfNotPresent
+  injector:
+    affinity: ""
+    image:
+      repository: "git.homeserver.local/devopsfaith/vault-k8s"
+      tag: "1.8.0"
+      pullPolicy: IfNotPresent
+    agentImage:
+      repository: "git.homeserver.local/devopsfaith/vault"
+      tag: "2.2.2"

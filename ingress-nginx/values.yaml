@@ -1,0 +1,29 @@
+# helm upgrade --install ingress-nginx ingress-nginx/ingress-nginx --namespace ingress-nginx --create-namespace --version 4.15.1
+global:
+  image:
+    registry: git.homeserver.local/devopsfaith
+    image: ingress-nginx/controller
+    tag: "v1.15.1"
+    digest: ""
+    # digest: sha256:594ceea76b01c592858f803f9ff4d2cb40542cae2060410b2c95f75907d659e1
+    # digestChroot: sha256:af31d00c9d82c612896b380a9003bd36843b7647b98e4588251c66325317bc72
+controller:
+  image:
+    digest: ""
+  kind: DaemonSet
+  service:
+    type: ClusterIP
+    externalIPs: [192.168.0.100]
+  hostPort:
+    enabled: true
+    ports:
+      http: 80
+      https: 443
+  admissionWebhooks:
+    patch:
+      image:
+        image: ingress-nginx/kube-webhook-certgen
+        tag: v1.6.9
+        digest: ""
+        # digest: "sha256:f0dd00beb0fa11f65e81a0fcc09dd343d71d4aaa8875a2bd93f664883d481331"
+        pullPolicy: IfNotPresent

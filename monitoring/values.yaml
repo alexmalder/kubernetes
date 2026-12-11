@@ -1,4 +1,10 @@
 grafana:
+  #global:
+  #  imageRegistry: git.homeserver.local/devopsfaith
+  image:
+    registry: git.homeserver.local/devopsfaith
+    repository: grafana/grafana
+    tag: 12.3.1
   adminUser: admin
   adminPassword: admin
   ingress:
@@ -76,6 +82,8 @@ grafana:
 
 promtail:
   image:
+    registry: git.homeserver.local/devopsfaith
+    repository: promtail
     tag: "3.5.1"
   tolerations: []
   config:

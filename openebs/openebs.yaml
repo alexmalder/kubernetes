@@ -2,7 +2,7 @@
 
 global:
   # -- Global override for container image registry
-  imageRegistry: ""
+  imageRegistry: "git.homeserver.local/devopsfaith"
   # -- Global image pull secrets (merged with local imagePullSecrets and not overridden)
   # - secret
   imagePullSecrets: []

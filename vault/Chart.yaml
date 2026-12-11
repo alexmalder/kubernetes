@@ -1,0 +1,8 @@
+---
+apiVersion: v2
+name: vault
+version: 1.0.0
+dependencies:
+  - name: vault
+    version: 0.35.0
+    repository: https://git.homeserver.local/api/packages/devopsfaith/helm
