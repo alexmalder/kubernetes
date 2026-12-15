@@ -52,10 +52,8 @@ grafana:
         - name: Loki
           type: loki
           access: proxy
-          url: http://192.168.0.90:3100
+          url: http://loki.homeserver.local:3100
           basicAuth: false
-          jsonData:
-            insecureSkipVerify: true
   dashboardProviders:
     dashboardproviders.yaml:
       apiVersion: 1
@@ -88,7 +86,7 @@ promtail:
   tolerations: []
   config:
     clients:
-      - url: http://192.168.0.90:3100/loki/api/v1/push
+      - url: http://loki.homeserver.local:3100/loki/api/v1/push
 
 victoria-metrics-cluster:
   global:

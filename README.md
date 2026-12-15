@@ -10,8 +10,7 @@
 1. ingress-nginx
 2. openebs
 3. argocd
-
-> deployed with helm cli
+4. cilium
 
 ## kubernetes high level
 
@@ -20,7 +19,20 @@
 3. victoria-metrics
 4. vm-agent
 
-> deployed with argocd
+### set default storage class
+
+```bash
+kubectl patch storageclass $STORAGE_CLASSNAME -p '{"metadata": {"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
+```
+
+### argocd add cluster
+
+```bash
+argocd cluster add development \
+  --namespace development \
+  --system-namespace development \
+  --service-account development-user
+```
 
 ## author
 

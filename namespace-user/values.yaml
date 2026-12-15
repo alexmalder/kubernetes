@@ -5,33 +5,38 @@ namespace:
     name: development
 
 serviceAccount:
-  name: demo-user
+  name: development-user
 
 role:
-  name: development-admin
+  name: development-role
   rules:
-    - apiGroups: ["", "extensions", "apps"]
+    # Core API resources
+    - apiGroups: [""]
       resources:
-        - deployments
         - pods
         - services
-        - ingresses
         - secrets
         - configmaps
+        - persistentvolumeclaims
       verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-    - apiGroups: ["", "apps", "networking.k8s.io"]
+
+    # Apps API resources
+    - apiGroups: ["apps"]
+      resources:
+        - deployments
+      verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+
+    # Networking API resources
+    - apiGroups: ["networking.k8s.io"]
+      resources:
+        - ingresses
+      verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+
+    # Network policies (read only)
+    - apiGroups: ["networking.k8s.io"]
       resources:
         - networkpolicies
       verbs: ["get", "list", "watch"]
 
 roleBinding:
-  name: development-admin
-
-argocdCrd:
-  clusterRoleName: demo-user-argocd-crd
-  resourceName: applications.argoproj.io
-  verbs: ["get"]
-
-tokenSecret:
-  name: demo-user-token
-  enabled: true
+  name: development-rolebinding

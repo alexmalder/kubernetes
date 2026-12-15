@@ -106,10 +106,10 @@ global:
   #  fsGroup: 999
 
   # -- Mapping between IP and hostnames that will be injected as entries in the pod's hosts files
-  hostAliases:
-    - ip: 192.168.0.90
-      hostnames:
-        - git.homeserver.local
+  hostAliases: []
+    # - ip: 127.0.0.1
+    #   hostnames:
+    #     - homeserver.local
 
   # Configure dual-stack used by all component services
   dualStack:

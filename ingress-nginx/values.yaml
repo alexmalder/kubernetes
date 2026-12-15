@@ -14,11 +14,11 @@ controller:
   service:
     type: ClusterIP
     externalIPs: [192.168.0.100]
-  hostPort:
-    enabled: true
-    ports:
-      http: 80
-      https: 443
+  #hostPort:
+  #  enabled: true
+  #  ports:
+  #    http: 80
+  #    https: 443
   admissionWebhooks:
     patch:
       image:

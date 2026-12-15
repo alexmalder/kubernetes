@@ -10,6 +10,10 @@ vault:
       hosts:
         - host: vault.homeserver.local
           paths: []
+      tls:
+        - secretName: homeserver-tls
+          hosts:
+            - vault.homeserver.local
     dataStorage:
       enabled: true
       size: 10Gi
