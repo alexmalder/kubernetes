@@ -26,17 +26,3 @@ install_openebs:
 install_cillium:
 	helm upgrade -i cilium cilium/cilium --version 1.20.5 --namespace kube-system -f ./cilium/values.yaml
 
-install_cillium_inline:
-	helm upgrade -i cilium cilium/cilium \
-		--version 1.20.5 \
-		--namespace kube-system \
-		--set ipam.mode=kubernetes \
-		--set operator.replicas=1 \
-		--set routingMode=tunnel \
-		--set tunnelProtocol=vxlan \
-		--set kubeProxyReplacement=true \
-		--set k8sServiceHost=192.168.0.90 \
-		--set k8sServicePort=6443 \
-		--set bpf.masquerade=true \
-		--set bpf.hostLegacyRouting=false \
-		--set endpointRoutes.enabled=true
