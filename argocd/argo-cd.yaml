@@ -2416,7 +2416,7 @@ server:
   podLabels: {}
 
   # -- Resource limits and requests for the Argo CD server
-  resources: 
+  resources:
     limits:
       cpu: 100m
       memory: 128Mi
@@ -3330,11 +3330,11 @@ repoServer:
   # -- Resource limits and requests for the repo server pods
   resources:
     limits:
-      cpu: 50m
-      memory: 128Mi
+      cpu: 500m
+      memory: 256Mi
     requests:
-      cpu: 10m
-      memory: 64Mi
+      cpu: 500m
+      memory: 256Mi
 
   # Repo server container ports
   containerPorts:

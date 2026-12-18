@@ -91,14 +91,14 @@ grafana:
       kubernetes:
         gnetId: 14205
         datasource: victoriametrics
-  downloadDashboards:
-    resources:
-      limits:
-        cpu: 100m
-        memory: 128Mi
-      requests:
-        cpu: 100m
-        memory: 128Mi
+  #downloadDashboards:
+  #  resources:
+  #    limits:
+  #      cpu: 100m
+  #      memory: 128Mi
+  #    requests:
+  #      cpu: 100m
+  #      memory: 128Mi
   sidecar:
     resources:
       limits:
