@@ -56,3 +56,13 @@ vault:
     agentImage:
       repository: "git.homeserver.local/devopsfaith/vault"
       tag: "2.2.2"
+    #certs:
+    #  secretName: secret-name
+    #  caBundle: "<base64-encoded-data>"
+    resources:
+      requests:
+        memory: 256Mi
+        cpu: 100m
+      limits:
+        memory: 256Mi
+        cpu: 100m
