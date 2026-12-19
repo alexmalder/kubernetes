@@ -39,7 +39,4 @@ install_cillium_inline:
 		--set k8sServicePort=6443 \
 		--set bpf.masquerade=true \
 		--set bpf.hostLegacyRouting=false \
-		--set endpointRoutes.enabled=true \
-		--set hubble.relay.enabled=true \
-		--set hubble.ui.enabled=true
-
+		--set endpointRoutes.enabled=true

@@ -1,0 +1,63 @@
+---
+image:
+  repository: "git.homeserver.local/devopsfaith/cilium/cilium"
+  tag: "v1.20.5"
+  digest: ""
+  useDigest: false
+ipam:
+  mode: kubernetes
+operator:
+  replicas: 1
+  image:
+    repository: "git.homeserver.local/devopsfaith/cilium/operator"
+    tag: "v1.20.5"
+    genericDigest: ""
+    pullPolicy: "IfNotPresent"
+    useDigest: false
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+routingMode: tunnel
+tunnelProtocol: vxlan
+kubeProxyReplacement: "true"
+k8sServiceHost: "192.168.0.90"
+k8sServicePort: "6443"
+
+bpf:
+  masquerade: true
+  hostLegacyRouting: false
+endpointRoutes:
+  enabled: true
+
+resources:
+  limits:
+    cpu: "1"
+    memory: 1Gi
+  requests:
+    cpu: 100m
+    memory: 512Mi
+
+nodeInit:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 100Mi
+
+envoy:
+  image:
+    repository: "git.homeserver.local/devopsfaith/cilium/cilium-envoy"
+    tag: "v1.39.6-1794557904-dee711ff0e84b106edd0abcdd71961af1b870359"
+    digest: ""
+    useDigest: false
+  resources:
+    limits:
+      cpu: "1"
+      memory: 1Gi
+    requests:
+      cpu: 100m
+      memory: 512Mi
