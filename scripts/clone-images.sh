@@ -17,6 +17,7 @@ vault=(
   "hashicorp/vault:2.2.2"
   "hashicorp/vault-k8s:1.8.0"
   "hashicorp/vault-csi-provider:1.8.0"
+  "hashicorp/vault-secrets-operator:2.0.0"
 )
 
 core=(
