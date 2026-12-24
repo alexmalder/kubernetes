@@ -11,7 +11,7 @@ vault:
         - host: vault.homeserver.local
           paths: []
       tls:
-        - secretName: homeserver-tls
+        - secretName: vault-tls-certs
           hosts:
             - vault.homeserver.local
     dataStorage:
@@ -106,6 +106,9 @@ vault:
 vault-secrets-operator:
   controller:
     replicas: 1
+    manager:
+      repository: "git.homeserver.local/devopsfaith/vault-secrets-operator"
+      tag: "2.0.0"
 
   defaultVaultConnection:
     enabled: true
