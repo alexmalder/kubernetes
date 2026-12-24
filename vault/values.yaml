@@ -113,7 +113,7 @@ vault-secrets-operator:
   defaultVaultConnection:
     enabled: true
 
-    address: "https://vault.homeserver.local"
+    address: "http://vault.vault.svc.kubernetes.local:8200"
 
     caCertSecret: "vault-tls-certs"
 
