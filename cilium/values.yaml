@@ -61,3 +61,6 @@ envoy:
     requests:
       cpu: 100m
       memory: 512Mi
+
+cni:
+  binPath: /opt/cilium-cni/bin

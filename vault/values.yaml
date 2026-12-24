@@ -102,3 +102,19 @@ vault:
         RVl6M25UeE9ES3cvUG53dGtvRjlleFo5dkdKRFdxdwphTS9VTWdXWFVZQUdWd0xYOUozT285OURB
         aENlUG55dXJLbzZDWTdaaEhWWXNEdGhXNmc4N2NwRTF3PT0KLS0tLS1FTkQgQ0VSVElGSUNBVEUt
         LS0tLQo=
+
+vault-secrets-operator:
+  controller:
+    replicas: 1
+
+  defaultVaultConnection:
+    enabled: true
+
+    address: "https://vault.homeserver.local"
+
+    caCertSecret: "vault-tls-certs"
+
+    skipTLSVerify: false
+
+  defaultAuthMethod:
+    enabled: false
