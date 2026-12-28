@@ -1,0 +1,24 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: restrict-egress
+  namespace: default
+spec:
+  endpointSelector: {}
+  egress:
+    - toCIDR:
+      - 192.168.0.0/24
+      - 10.0.0.0/24
+    - toEntities:
+        - host
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+      - ports:
+        - port: "10053"
+          protocol: UDP
+        - port: "10053"
+          protocol: TCP

@@ -14,9 +14,15 @@ cilium=(
 )
 
 vault=(
+  # vault helm chart
   "hashicorp/vault:2.2.2"
   "hashicorp/vault-k8s:1.8.0"
   "hashicorp/vault-csi-provider:1.8.0"
+  # vault secrets operator helm chart
+  "hashicorp/vault-secrets-operator:2.0.0"
+  "hashicorp/vault-secrets-operator-csi:1.0.3"
+  "registry.k8s.io/sig-storage/livenessprobe:v2.16.0"
+  "registry.k8s.io/sig-storage/csi-node-driver-registrar:v2.14.0"
 )
 
 core=(
@@ -28,9 +34,11 @@ core=(
 )
 
 dev=(
-  "docker:29-cli"
+  #"docker:29-cli"
   "golang:1.26.10"
   "alpine/helm:3.20.2"
+  "ubuntu:26.04"
+  "alpine:3.24"
 )
 
 grafana=(
@@ -109,12 +117,12 @@ for source in "${selected_images[@]}"; do
   destination="${DEST_REGISTRY}/${DEST_NAMESPACE}/${image_path}"
 
   echo "Pulling  ${source}"
-  sudo nerdctl pull "$source"
+  docker pull "$source"
 
   echo "Tagging  ${destination}"
-  sudo nerdctl tag "$source" "$destination"
+  docker tag "$source" "$destination"
 
   echo "Pushing  ${destination}"
-  sudo nerdctl push "$destination"
+  docker push "$destination"
 done
 

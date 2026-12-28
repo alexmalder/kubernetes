@@ -34,6 +34,26 @@ argocd cluster add development \
   --service-account development-user
 ```
 
+### add vault project - argocd
+
+```yaml
+project: default
+source:
+  repoURL: https://github.com/alexmalder/kubernetes.git
+  path: vault
+  targetRevision: release
+destination:
+  server: https://kubernetes.default.svc
+  namespace: vault
+syncPolicy:
+  automated:
+    prune: true
+    selfHeal: true
+    enabled: true
+  syncOptions:
+    - RespectIgnoreDifferences=true
+```
+
 ## author
 
 <alexmalder@outlook.com>

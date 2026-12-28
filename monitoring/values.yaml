@@ -1,6 +1,4 @@
 grafana:
-  #global:
-  #  imageRegistry: git.homeserver.local/devopsfaith
   image:
     registry: git.homeserver.local/devopsfaith
     repository: grafana/grafana
@@ -13,10 +11,10 @@ grafana:
       kubernetes.io/ingress.class: nginx
     hosts:
       - grafana.homeserver.local
-    tls:
-      - secretName: homeserver-tls
-        hosts:
-          - grafana.homeserver.local
+    #tls:
+    #  - secretName: homeserver-tls
+    #    hosts:
+    #      - grafana.homeserver.local
   persistence:
     enabled: true
     size: 1Gi
@@ -56,49 +54,38 @@ grafana:
           type: prometheus
           orgId: 1
           url: http://monitoring-victoria-metrics-cluster-vmselect.monitoring.svc.cluster.local:8481/select/0/prometheus/
-          #url: https://vmselect.homeserver.local/select/0/prometheus/
           access: proxy
           isDefault: true
           updateIntervalSeconds: 10
           editable: true
-          # jsonData:
-          #   insecureSkipVerify: true
         - name: Loki
           type: loki
           access: proxy
           url: http://loki.homeserver.local:3100
           basicAuth: false
-  dashboardProviders:
-    dashboardproviders.yaml:
-      apiVersion: 1
-      providers:
-        - name: "default"
-          orgId: 1
-          folder: ""
-          type: file
-          disableDeletion: true
-          editable: true
-          options:
-            path: /var/lib/grafana/dashboards/default
-  dashboards:
-    default:
-      victoriametrics:
-        gnetId: 11176
-        datasource: victoriametrics
-      vmagent:
-        gnetId: 12683
-        datasource: victoriametrics
-      kubernetes:
-        gnetId: 14205
-        datasource: victoriametrics
-  #downloadDashboards:
-  #  resources:
-  #    limits:
-  #      cpu: 100m
-  #      memory: 128Mi
-  #    requests:
-  #      cpu: 100m
-  #      memory: 128Mi
+  # dashboardProviders:
+  #   dashboardproviders.yaml:
+  #     apiVersion: 1
+  #     providers:
+  #       - name: "default"
+  #         orgId: 1
+  #         folder: ""
+  #         type: file
+  #         disableDeletion: true
+  #         editable: true
+  #         options:
+  #           path: /var/lib/grafana/dashboards/default
+  # dashboards:
+  #   default:
+  #     victoriametrics:
+  #       gnetId: 11176
+  #       datasource: victoriametrics
+  #     vmagent:
+  #       gnetId: 12683
+  #       datasource: victoriametrics
+  #     kubernetes:
+  #       gnetId: 14205
+  #       datasource: victoriametrics
   sidecar:
     resources:
       limits:
@@ -167,10 +154,10 @@ victoria-metrics-cluster:
           path:
             - /select
           port: http
-      tls:
-        - secretName: homeserver-tls
-          hosts:
-            - vmselect.homeserver.local
+      #tls:
+      #  - secretName: homeserver-tls
+      #    hosts:
+      #      - vmselect.homeserver.local
       ingressClassName: "nginx"
       pathType: Prefix
 
@@ -200,10 +187,10 @@ victoria-metrics-cluster:
           path:
             - /insert
           port: http
-      tls:
-        - secretName: homeserver-tls
-          hosts:
-            - vminsert.homeserver.local
+      #tls:
+      #  - secretName: homeserver-tls
+      #    hosts:
+      #      - vminsert.homeserver.local
       ingressClassName: "nginx"
       pathType: Prefix
 
@@ -212,15 +199,16 @@ victoria-metrics-cluster:
       prometheus.io/scrape: "true"
       prometheus.io/port: "8482"
     replicaCount: 1
+    retentionPeriod: 14d
     horizontalPodAutoscaler:
       enabled: false
     resources:
       limits:
-        cpu: 100m
-        memory: 256Mi
+        cpu: 250m
+        memory: 512Mi
       requests:
         cpu: 100m
-        memory: 256Mi
+        memory: 384Mi
     persistentVolume:
       enabled: true
       name: vmstorage-volume
@@ -242,7 +230,6 @@ victoria-metrics-agent:
       registry: "git.homeserver.local/devopsfaith"
 
   remoteWrite:
-    #- url: http://vmcluster-victoria-metrics-cluster-vminsert.vm.svc.cluster.local:8480/insert/0/prometheus/
     - url: http://monitoring-victoria-metrics-cluster-vminsert.monitoring.svc.cluster.local:8480/insert/0/prometheus/
 
   resources:
@@ -325,57 +312,54 @@ victoria-metrics-agent:
       - job_name: "kubernetes-service-endpoints"
         kubernetes_sd_configs:
           - role: endpoints
+
         relabel_configs:
-          # Удаляем init контейнеры
+          # Не собираем init-контейнеры
           - action: drop
-            source_labels: [__meta_kubernetes_pod_container_init]
+            source_labels:
+              - __meta_kubernetes_pod_container_init
             regex: true
 
-          # Проверяем аннотацию scrape НА СЕРВИСЕ
-          - source_labels:
-              [__meta_kubernetes_service_annotation_prometheus_io_scrape]
-            action: keep
+          # Оставляем только сервисы с prometheus.io/scrape=true
+          - action: keep
+            source_labels:
+              - __meta_kubernetes_service_annotation_prometheus_io_scrape
             regex: true
 
-          # Используем порт из аннотации СЕРВИСА
-          - source_labels:
-              [
-                __address__,
-                __meta_kubernetes_service_annotation_prometheus_io_port,
-              ]
-            action: replace
-            target_label: __address__
-            regex: ([^:]+)(?::\d+)?;(\d+)
-            replacement: $1:$2
+          # Берём порт непосредственно из Kubernetes endpoint
+          # Не переписываем __address__ через prometheus.io/port
 
-          # Опционально: путь из аннотации сервиса
-          - source_labels:
-              [__meta_kubernetes_service_annotation_prometheus_io_path]
-            action: replace
+          # Путь метрик
+          - action: replace
+            source_labels:
+              - __meta_kubernetes_service_annotation_prometheus_io_path
             target_label: __metrics_path__
             regex: (.+)
 
-          # Опционально: схема из аннотации сервиса
-          - source_labels:
-              [__meta_kubernetes_service_annotation_prometheus_io_scheme]
-            action: replace
+          # Схема
+          - action: replace
+            source_labels:
+              - __meta_kubernetes_service_annotation_prometheus_io_scheme
             target_label: __scheme__
             regex: (https?)
 
-          # Маппинг лейблов сервиса
+          # Labels сервисов
           - action: labelmap
             regex: __meta_kubernetes_service_label_(.+)
 
-          - source_labels: [__meta_kubernetes_namespace]
-            action: replace
+          - action: replace
+            source_labels:
+              - __meta_kubernetes_namespace
             target_label: kubernetes_namespace
 
-          - source_labels: [__meta_kubernetes_service_name]
-            action: replace
+          - action: replace
+            source_labels:
+              - __meta_kubernetes_service_name
             target_label: kubernetes_name
 
-          - source_labels: [__meta_kubernetes_pod_node_name]
-            action: replace
+          - action: replace
+            source_labels:
+              - __meta_kubernetes_pod_node_name
             target_label: kubernetes_node
 
       - job_name: "kubernetes-service-endpoints-slow"
