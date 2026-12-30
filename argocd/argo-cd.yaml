@@ -3344,7 +3344,7 @@ repoServer:
   resources:
     limits:
       cpu: 500m
-      memory: 256Mi
+      memory: 384Mi
     requests:
       cpu: 500m
       memory: 256Mi
@@ -3381,7 +3381,7 @@ repoServer:
   ## Ref: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
   readinessProbe:
     # -- Enable Kubernetes readiness probe for Repo Server
-    enabled: true
+    enabled: false
     # -- Http path to use for the readiness probe
     httpPath: /healthz
     # -- Minimum consecutive failures for the [probe] to be considered failed after having succeeded
@@ -3397,7 +3397,7 @@ repoServer:
 
   livenessProbe:
     # -- Enable Kubernetes liveness probe for Repo Server
-    enabled: true
+    enabled: false
     # -- Http path to use for the liveness probe
     httpPath: /healthz?full=true
     # -- Minimum consecutive failures for the [probe] to be considered failed after having succeeded
