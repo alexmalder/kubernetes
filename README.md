@@ -1,9 +1,10 @@
 # kubernetes
 
-## in-progress
+## helm charts in repo
 
-- namespace-user (kubernetes rbac)
-- helm-deployment (default service)
+- namespace-user: kubernetes rbac
+- helm-deployment: default service
+- vault-secrets-provider: automated vault-auth and vault-secret instances
 
 ## kubernetes low level
 
@@ -18,12 +19,16 @@
 2. promtail
 3. victoria-metrics
 4. vm-agent
+5. vault
+6. vault-secrets-operator
 
 ### set default storage class
 
 ```bash
 kubectl patch storageclass $STORAGE_CLASSNAME -p '{"metadata": {"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
 ```
+
+## argocd examples
 
 ### argocd add cluster
 
@@ -34,7 +39,7 @@ argocd cluster add development \
   --service-account development-user
 ```
 
-### add vault project - argocd
+### argocd project
 
 ```yaml
 project: default
@@ -50,8 +55,6 @@ syncPolicy:
     prune: true
     selfHeal: true
     enabled: true
-  syncOptions:
-    - RespectIgnoreDifferences=true
 ```
 
 ## author

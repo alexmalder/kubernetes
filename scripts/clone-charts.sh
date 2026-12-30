@@ -1,90 +1,75 @@
-
 #!/usr/bin/env bash
 
 set -euo pipefail
 
 CHARTS_DIR="./charts"
-
 GITEA_URL="https://git.homeserver.local/api/packages/devopsfaith/helm/api/charts"
 
-# Chart versions
-declare -A VERSIONS=(
-    [grafana]="10.5.15"
-    [promtail]="6.17.1"
-    [victoria-metrics-cluster]="0.53.0"
-    [victoria-metrics-agent]="0.50.0"
-    [vault]="0.35.0"
-    [vault-secrets-operator]="2.0.0"
+# Helm repositories
+declare -A REPOS=(
+    [grafana]="https://grafana.github.io/helm-charts"
+    [vm]="https://victoriametrics.github.io/helm-charts"
+    [hashicorp]="https://helm.releases.hashicorp.com"
+    [ingress-nginx]="https://kubernetes.github.io/ingress-nginx"
+    [argo]="https://argoproj.github.io/argo-helm"
+    [openebs]="https://openebs.github.io/openebs"
+    [cilium]="https://helm.cilium.io"
 )
 
-# Chart groups
+# Charts: repository/chart:version
 declare -A CHART_GROUPS=(
-    [monitoring]="grafana promtail victoria-metrics-cluster victoria-metrics-agent"
-    [vault]="vault vault-secrets-operator"
+    [monitoring]="
+        grafana/grafana:10.5.15
+        grafana/promtail:6.17.1
+        vm/victoria-metrics-cluster:0.53.0
+        vm/victoria-metrics-agent:0.50.0
+    "
+    [vault]="
+        hashicorp/vault:0.35.0
+        hashicorp/vault-secrets-operator:2.0.0
+    "
+    [infra]="
+        ingress-nginx/ingress-nginx:4.15.1
+        argo/argo-cd:10.10.5
+        openebs/openebs:4.6.2
+        cilium/cilium:1.20.5
+    "
 )
-
-# Configure Vault repository
-setup_vault_repository() {
-    echo "Configuring HashiCorp repository..."
-
-    helm repo add hashicorp \
-        https://helm.releases.hashicorp.com \
-        --force-update
-
-    helm repo update hashicorp
-}
-
-# Configure Monitoring repositories
-setup_monitoring_repositories() {
-    echo "Configuring Monitoring repositories..."
-
-    helm repo add grafana \
-        https://grafana.github.io/helm-charts \
-        --force-update
-
-    helm repo add vm \
-        https://victoriametrics.github.io/helm-charts \
-        --force-update
-
-    helm repo update grafana vm
-}
 
 # Pull charts
 pull_charts() {
     local group="$1"
 
-    if [[ -z "${CHART_GROUPS[$group]+x}" ]]; then
+    [[ -n "${CHART_GROUPS[$group]:-}" ]] || {
         echo "ERROR: Unknown group: $group"
-        echo "Available groups: vault, monitoring"
+        echo "Available groups: ${!CHART_GROUPS[*]}"
         exit 1
-    fi
+    }
 
     mkdir -p "$CHARTS_DIR"
 
-    case "$group" in
-        vault)
-            setup_vault_repository
-            ;;
-        monitoring)
-            setup_monitoring_repositories
-            ;;
-    esac
+    local -A added=()
+    local -a repos=()
 
-    for chart in ${CHART_GROUPS[$group]}; do
-        local version="${VERSIONS[$chart]}"
-        local repo
+    # Add required repositories
+    for item in ${CHART_GROUPS[$group]}; do
+        repo="${item%%/*}"
 
-        case "$chart" in
-            grafana|promtail)
-                repo="grafana"
-                ;;
-            victoria-metrics-*)
-                repo="vm"
-                ;;
-            vault|vault-secrets-operator)
-                repo="hashicorp"
-                ;;
-        esac
+        if [[ -z "${added[$repo]:-}" ]]; then
+            helm repo add "$repo" "${REPOS[$repo]}" --force-update
+            added[$repo]=1
+            repos+=("$repo")
+        fi
+    done
+
+    helm repo update "${repos[@]}"
+
+    # Download charts
+    for item in ${CHART_GROUPS[$group]}; do
+        repo="${item%%/*}"
+        chart_version="${item#*/}"
+        chart="${chart_version%%:*}"
+        version="${chart_version##*:}"
 
         echo "Downloading ${repo}/${chart}:${version}..."
 
@@ -93,34 +78,29 @@ pull_charts() {
             --destination "$CHARTS_DIR"
     done
 
-    echo "Pull completed. Charts saved to ${CHARTS_DIR}/"
+    echo "Pull completed: ${CHARTS_DIR}/"
 }
 
-# Push all charts to Gitea
+# Push charts to Gitea
 push_charts() {
-    if [[ -z "${GITEA_USER:-}" || -z "${GITEA_PASSWORD:-}" ]]; then
-        echo "ERROR: GITEA_USER and GITEA_PASSWORD must be set"
-        exit 1
-    fi
+    : "${GITEA_USER:?ERROR: GITEA_USER is not set}"
+    : "${GITEA_PASSWORD:?ERROR: GITEA_PASSWORD is not set}"
 
-    if [[ ! -d "$CHARTS_DIR" ]]; then
+    [[ -d "$CHARTS_DIR" ]] || {
         echo "ERROR: Directory ${CHARTS_DIR} does not exist"
         exit 1
-    fi
+    }
 
     shopt -s nullglob
     local charts=("$CHARTS_DIR"/*.tgz)
 
-    if [[ ${#charts[@]} -eq 0 ]]; then
+    [[ ${#charts[@]} -gt 0 ]] || {
         echo "No charts found in ${CHARTS_DIR}/"
-        exit 0
-    fi
+        return 0
+    }
 
     for chart in "${charts[@]}"; do
-        local chart_name
-        chart_name=$(basename "$chart")
-
-        echo "Uploading ${chart_name}..."
+        echo "Uploading $(basename "$chart")..."
 
         curl --fail-with-body --silent --show-error \
             --user "${GITEA_USER}:${GITEA_PASSWORD}" \
@@ -128,7 +108,7 @@ push_charts() {
             --upload-file "$chart" \
             "$GITEA_URL"
 
-        echo "Uploaded: ${chart_name}"
+        echo "Uploaded: $(basename "$chart")"
     done
 
     echo "Push completed!"
@@ -137,24 +117,19 @@ push_charts() {
 # CLI
 usage() {
     echo "Usage:"
-    echo "  $0 --pull <vault|monitoring>"
+    echo "  $0 --pull <vault|monitoring|infra>"
     echo "  $0 --push all"
     exit 1
 }
 
-if [[ $# -ne 2 ]]; then
-    usage
-fi
+[[ $# -eq 2 ]] || usage
 
-ACTION="$1"
-TARGET="$2"
-
-case "$ACTION" in
+case "$1" in
     --pull)
-        pull_charts "$TARGET"
+        pull_charts "$2"
         ;;
     --push)
-        [[ "$TARGET" == "all" ]] || usage
+        [[ "$2" == "all" ]] || usage
         push_charts
         ;;
     *)
