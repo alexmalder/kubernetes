@@ -1,15 +1,24 @@
----
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
+apiVersion: "cilium.io/v2"
+kind: CiliumClusterwideNetworkPolicy
 metadata:
-  name: restrict-egress
-  namespace: default
+  name: restricted-egress-fixed
 spec:
-  endpointSelector: {}
+  endpointSelector:
+    matchExpressions:
+      - key: k8s:io.kubernetes.pod.namespace
+        operator: NotIn
+        values:
+          - kube-system
+  
   egress:
+    - toEndpoints:
+        - matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: Exists
     - toCIDR:
-      - 192.168.0.0/24
-      - 10.0.0.0/24
+        - 192.168.0.90/32
+    - toCIDR:
+        - 10.1.0.0/16  # или ваш конкретный диапазон
     - toEntities:
         - host
     - toEndpoints:
@@ -17,8 +26,33 @@ spec:
             k8s:io.kubernetes.pod.namespace: kube-system
             k8s-app: kube-dns
       toPorts:
-      - ports:
-        - port: "10053"
-          protocol: UDP
-        - port: "10053"
-          protocol: TCP
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+---
+apiVersion: "cilium.io/v2"
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-ingress-to-argocd
+  namespace: argocd
+spec:
+  endpointSelector:
+    matchLabels: {}  # Применяется ко всем pod'ам в argocd
+  
+  ingress:
+    # 1. Разрешить трафик от всех pod'ов кластера (включая monitoring)
+    - fromEndpoints:
+        - matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: Exists
+    
+    # 2. Разрешить трафик от хоста (для health checks, metrics)
+    - fromEntities:
+        - host
+        
+    # 3. Разрешить трафик от локальных сетей хоста (Docker bridge и др.)
+    - fromCIDR:
+        - 172.17.0.0/16
+        - 127.0.0.1/32

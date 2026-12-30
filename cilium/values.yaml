@@ -66,7 +66,27 @@ cni:
   binPath: /opt/cilium-cni/bin
 
 hubble:
+  enabled: true
   relay:
     enabled: true
-  ui:
-    enabled: true
+    image:
+      repository: "git.homeserver.local/devopsfaith/cilium/hubble-relay"
+      tag: "v1.20.5"
+      useDigest: false
+  #ui:
+  #  enabled: true
+  export:
+    static:
+      enabled: true
+      filePath: stdout
+      allowList:
+        - '{"verdict":["DROPPED"]}'
+      fieldMask:
+        - time
+        - verdict
+        - source
+        - destination
+        - IP
+        - l4
+        - node_name
+        - drop_reason_desc
