@@ -1,0 +1,89 @@
+vaultAuth:
+  enabled: true
+
+  defaults:
+    method: kubernetes
+    mount: kubernetes
+    serviceAccount: vso-reader
+
+  items:
+    - name: vault-auth
+      namespace: argocd
+      role: vso-argocd
+
+    - name: vault-auth
+      namespace: developers
+      role: vso-developers
+
+    - name: vault-auth
+      namespace: devops
+      role: vso-devops
+
+
+vaultStaticSecrets:
+  enabled: true
+
+  items:
+    - name: argocd-server-tls
+      namespace: argocd
+      vaultAuthRef: vault-auth
+      mount: kv
+      type: file
+      path: devops/ingress-default-tls
+      refreshAfter: 5m
+
+      destination:
+        create: true
+        name: argocd-server-tls
+        type: kubernetes.io/tls
+
+      transformation:
+        excludes:
+          - ".*"
+
+        templates:
+          tls.crt:
+            text: |
+              {{- get .Secrets "homeserver.crt" -}}
+
+          tls.key:
+            text: |
+              {{- get .Secrets "homeserver.key" -}}
+
+    - name: ingress-default-tls
+      namespace: devops
+      vaultAuthRef: vault-auth
+      mount: kv
+      type: file
+      path: devops/ingress-default-tls
+      refreshAfter: 5m
+
+      destination:
+        create: true
+        name: ingress-default-tls
+        type: kubernetes.io/tls
+
+      transformation:
+        excludes:
+          - ".*"
+
+        templates:
+          tls.crt:
+            text: |
+              {{- get .Secrets "homeserver.crt" -}}
+
+          tls.key:
+            text: |
+              {{- get .Secrets "homeserver.key" -}}
+
+    - name: zmq-store
+      namespace: developers
+      vaultAuthRef: vault-auth
+      mount: kv
+      type: default
+      path: developers/zmq-store
+      refreshAfter: 5m
+
+      destination:
+        create: true
+        name: zmq-store

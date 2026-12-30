@@ -1,0 +1,22 @@
+{{- if .Values.vaultAuth.enabled }}
+{{- $defaults := .Values.vaultAuth.defaults }}
+
+{{- range .Values.vaultAuth.items }}
+---
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultAuth
+metadata:
+  name: {{ .name }}
+  namespace: {{ .namespace }}
+  labels:
+    {{- include "vault-secrets.labels" $ | nindent 4 }}
+
+spec:
+  method: {{ $defaults.method }}
+  mount: {{ $defaults.mount }}
+
+  kubernetes:
+    role: {{ .role }}
+    serviceAccount: {{ .serviceAccount | default $defaults.serviceAccount }}
+{{- end }}
+{{- end }}
