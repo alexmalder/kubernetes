@@ -1,0 +1,23 @@
+---
+openebs:
+  global:
+    imageRegistry: "git.homeserver.local/devopsfaith"
+
+  localpv-provisioner:
+    enabled: true
+
+  engines:
+    local:
+      lvm:
+        enabled: false
+      zfs:
+        enabled: false
+    replicated:
+      mayastor:
+        enabled: false
+
+  loki:
+    enabled: false
+
+  alloy:
+    enabled: false

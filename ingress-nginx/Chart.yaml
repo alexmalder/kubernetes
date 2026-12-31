@@ -1,0 +1,8 @@
+---
+apiVersion: v2
+name: ingress-nginx
+version: 1.0.0
+dependencies:
+  - name: ingress-nginx
+    version: 4.15.1
+    repository: https://git.homeserver.local/api/packages/devopsfaith/helm

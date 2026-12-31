@@ -1,0 +1,8 @@
+---
+apiVersion: v2
+name: openebs
+version: 1.0.0
+dependencies:
+  - name: openebs
+    version: 4.6.2
+    repository: https://git.homeserver.local/api/packages/devopsfaith/helm
